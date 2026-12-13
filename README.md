@@ -2,15 +2,26 @@
 
 BudCheck is a single web page that tells you whether your own Bluetooth earbuds or headphones answer the Airoha RACE debug protocol over Bluetooth LE. RACE is the protocol behind CVE-2025-20700, CVE-2025-20701 and CVE-2025-20702, which ERNW disclosed in 2025.
 
+![BudCheck on a phone-sized screen in mock mode, showing the "answered a RACE command" result](docs/screenshot-mock.png)
+
+The screenshot is the page's mock mode (`?mock=vulnerable`). No real device was involved.
+
 ## What it checks
 
 You pick your device in the browser's Bluetooth chooser. The page connects to it, looks for the two known RACE GATT services (Airoha's default one and the one Sony uses), and if one is there it sends a single "get build version" command and waits for the reply.
 
 ## How to use it
 
-Open the page in Chrome or Edge on Android, Windows, macOS or ChromeOS. Firefox and Safari do not support Web Bluetooth, and no browser on iPhone or iPad does. On Linux, Chrome needs `chrome://flags/#enable-experimental-web-platform-features` turned on.
+Web Bluetooth only works in some browsers. Per the [Web Bluetooth implementation status](https://github.com/WebBluetoothCG/web-bluetooth/blob/main/implementation-status.md):
 
-Then:
+| Works | Does not work |
+| --- | --- |
+| Chrome on Android 6.0 or later | Firefox, any platform |
+| Chrome on Windows 10 or later, macOS and ChromeOS | Safari, any platform |
+| Edge 79 or later on desktop | Every browser on iPhone and iPad |
+| Samsung Internet 6.4 or later, Opera on Android | Chrome on Linux, unless `chrome://flags/#enable-experimental-web-platform-features` is on |
+
+Then, in one of the browsers that works:
 
 1. Put the earbuds in pairing mode, or at least turn them on and keep them close.
 2. Close the maker's app so it is not holding the connection.
@@ -38,15 +49,35 @@ There is no hosted copy yet.
 - False negatives happen. Some devices only expose the service in pairing mode, some may use a RACE service UUID this page does not know, and a busy device may not answer.
 - A clean result is not a guarantee. For a fuller check use ERNW's [RACE Toolkit](https://github.com/auracast-research/race-toolkit) on a computer. Its `check` command also tests Bluetooth Classic.
 
-## Safety
+## What it reads
 
-The page only checks. It sends exactly one read-only RACE command, "get build version" (`0x1E08`), to the device you picked in your browser's own chooser, reads the reply and disconnects. It does not read memory or flash, does not ask for link keys, writes nothing to the device and contains no exploit code. It cannot scan for or reach other people's devices, because the browser only hands it the one device you chose. There is no server; nothing you see is sent anywhere.
+- The device name, from your browser's Bluetooth chooser.
+- Whether either known RACE GATT service is present (Airoha's default one or Sony's).
+- If one is, the reply to one "get build version" request: a status byte and the version text.
+
+That is all. These are shown on the page and nowhere else.
+
+## Safety and privacy
+
+The page only checks. It sends exactly one read-only RACE command, "get build version" (`0x1E08`), to the device you picked in your browser's own chooser, reads the reply and disconnects. It does not read memory or flash, does not ask for link keys, writes nothing to the device and contains no exploit code. It cannot scan for or reach other people's devices, because the browser only hands it the one device you chose.
+
+There is no server, no analytics, no cookies and no local storage. The page is three static files and makes no network requests after it loads. Nothing you see is sent anywhere.
+
+## Earbud survey
+
+A small survey of popular earbuds is planned, using only this page's single request. Its rules (own or borrowed devices only, brands told first, owners never named) are in [survey/README.md](survey/README.md).
 
 ## Testing
 
 `node --test` runs the unit tests for the packet code in `race.js`.
 
 `?mock=vulnerable`, `?mock=absent` (or any result name, such as `?mock=timeout`) shows a fake result for UI testing, with a yellow "mock" label on screen. `tools/fake-bluetooth.js` is a stand-in for `navigator.bluetooth` that can be injected into a headless browser to run the real check code end to end without hardware. Neither replaces a test against real earbuds.
+
+CI runs `node --test` on every push. It cannot test Bluetooth.
+
+## Status
+
+Version 0.1.0. The packet code is unit tested and the full check runs end to end against the fake Bluetooth above, but the page has not yet been tried on real earbuds. The first hardware test is planned on Chrome for Android. Until then, treat results with care. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credit
 
