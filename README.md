@@ -46,6 +46,7 @@ There is no hosted copy yet.
 ## Limits
 
 - Bluetooth LE GATT only. RACE also runs over Bluetooth Classic (RFCOMM), and CVE-2025-20701 is a Bluetooth Classic pairing flaw. Browsers cannot open RFCOMM connections, so neither can be checked here.
+- Earbuds that only use Bluetooth Classic never appear in the browser's list, so this page cannot check them.
 - False negatives happen. Some devices only expose the service in pairing mode, some may use a RACE service UUID this page does not know, and a busy device may not answer.
 - A clean result is not a guarantee. For a fuller check use ERNW's [RACE Toolkit](https://github.com/auracast-research/race-toolkit) on a computer. Its `check` command also tests Bluetooth Classic.
 
@@ -77,7 +78,7 @@ CI runs `node --test` on every push. It cannot test Bluetooth.
 
 ## Status
 
-Version 0.1.0. The packet code is unit tested and the full check runs end to end against the fake Bluetooth above, but the page has not yet been tried on real earbuds. The first hardware test is planned on Chrome for Android. Until then, treat results with care. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.2.0. Tried once on real hardware: Chrome 159 on an Android phone, with one pair of Bluetooth headphones. The page connected, looked for both RACE services and found neither. No real device has answered the version request yet, so that part has only been tested with unit tests and the fake Bluetooth above. Until it has, treat results with care. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credit
 
