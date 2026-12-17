@@ -48,7 +48,7 @@ const RESULTS = {
   cancelled: {
     tone: 'info',
     title: 'No device picked',
-    body: '<p>The check needs you to pick your earbuds in the browser list. If they were not in the list, put them in pairing mode, keep them close and try again.</p>',
+    body: '<p>The check needs you to pick your earbuds in the browser list. If they were not in the list, disconnect them from this phone or computer, put them in pairing mode, keep them close and try again.</p><p>Some earbuds only use Bluetooth Classic. Those never show up in this list, and this page cannot check them.</p>',
   },
   timeout: {
     tone: 'warn',
@@ -92,7 +92,10 @@ const waitForVersion = (rx) =>
 async function probe(device) {
   const server = await device.gatt.connect();
   for (const s of SERVICES) {
-    const service = await server.getPrimaryService(s.service).catch(() => null);
+    const service = await server.getPrimaryService(s.service).catch((e) => {
+      if (e.name === 'NotFoundError') return null;
+      throw e; // a dropped connection must not look like "no RACE service"
+    });
     if (!service) continue;
     try {
       const [tx, rx] = await Promise.all([service.getCharacteristic(s.tx), service.getCharacteristic(s.rx)]);
