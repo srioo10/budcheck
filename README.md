@@ -1,5 +1,7 @@
 # BudCheck
 
+**BudCheck moved.** It now lives in [race-dissector](https://github.com/srioo10/race-dissector/tree/main/budcheck), next to the Wireshark plugin for the same security hole. This repository stays as it was.
+
 BudCheck is a single web page that tells you whether your own Bluetooth earbuds or headphones answer the Airoha RACE debug protocol over Bluetooth LE. RACE is the protocol behind CVE-2025-20700, CVE-2025-20701 and CVE-2025-20702, which ERNW disclosed in 2025.
 
 ![BudCheck on a phone-sized screen in mock mode, showing the "answered a RACE command" result](docs/screenshot-mock.png)
